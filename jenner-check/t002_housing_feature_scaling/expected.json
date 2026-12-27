@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-27T05:37:58.154007Z",
+  "_captured_run_id": "r_6cf86f613e5141e492d48b5c012acd61",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set PREDMOD.HOUSING_PRICE has 32 observations and 10 variables.",
+    "NOTE: There were 32 observations read from the data set PREDMOD.HOUSING_PRICE.",
+    "NOTE: The data set WORK.HOUSING_PRICE_SORTED has 32 observations and 10 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

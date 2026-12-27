@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_housing_feature_scaling",
+  "source_file": "Prediction of house prices/preprocessing.sas",
+  "source_blob_sha": "f5d5f63ba4f855e53798654a93639eb29bef855b",
+  "source_commit": "011f89798da5b94a88aab6760858f71e5e140b7f",
+  "notes": "Dedup/cap filter, feature engineering, MinMax/Scaler macros and feature-table merge from preprocessing.sas, unchanged apart from omitting the PROC MEANS/CONTENTS inspection steps. Data: 32 rows sampled from housing.csv inlined in autoexec."
+}

@@ -1,0 +1,68 @@
+1          /* cap input rows for the captured run */
+2          options obs=100 nodate;
+NOTE: Option OBS changed to 100.
+3
+4          /* the repo keeps this library on a local SAS OnDemand path; here it is a scratch library */
+5          libname predmod ".";
+NOTE: Libref PREDMOD was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_25a04ff24ed849b387ef99ff76f82e24
+6
+7          /* $ocean_proximity format is not defined in the repo; labels follow the housing.csv categories */
+8          proc format;
+9          	value $ocean_proximity "<1H OCEAN"="Under 1h to ocean" "INLAND"="Inland" "NEAR BAY"="Near bay" "NEAR OCEAN"="Near ocean" "ISLAND"="Island";
+10         run;
+NOTE: Format $OCEAN_PROXIMITY has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+11
+12
+13         /* sample of housing.csv from this repo (32 rows) */
+14         data predmod.housing_price;
+15         	infile datalines dsd truncover;
+16         	input longitude latitude housing_median_age total_rooms total_bedrooms population households median_income median_house_value ocean_proximity :$15.;
+17         	datalines;
+50         ;
+51         run;
+
+NOTE: The data set PREDMOD.HOUSING_PRICE has 32 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+52
+53         *#####################################;
+54         *#### STEP 1: Analysis of variance ###;
+55         *#####################################;
+56
+57         proc glm data=predmod.housing_price PLOTS(MAXPOINTS=210000)=diagnostics;
+58         	class ocean_proximity;
+59         	model median_house_value=ocean_proximity;
+60         	means ocean_proximity / hovtest=levene;
+61         	format ocean_proximity $ocean_proximity.;
+62         	title "ANOVA test with ocean_proximity as predictor";
+63         	run;
+64         	title;
+65         quit;
+NOTE: PROCEDURE GLM used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+66
+67         proc sgplot data = predmod.housing_price;
+68         	vline ocean_proximity / stat= mean
+69         							response= median_house_value
+70         							markers;
+71         	format ocean_proximity $ocean_proximity.;
+72
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+

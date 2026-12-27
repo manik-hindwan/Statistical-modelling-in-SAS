@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_practice_cars_labels",
+  "source_file": "PracticeSheet.sas",
+  "source_blob_sha": "3e4e97863992731d28ed1e2608a4cb579e42dc2b",
+  "source_commit": "011f89798da5b94a88aab6760858f71e5e140b7f",
+  "notes": "cars_update data step with labels, PROC MEANS and PROC PRINT on sashelp.cars, unchanged from PracticeSheet.sas."
+}

@@ -1,0 +1,14 @@
+                                                   The Jenner System                                                   1
+
+                                                   The FREQ Procedure
+
+                                                                  Cumulative    Cumulative
+                             Parktype    Frequency     Percent     Frequency      Percent
+                             -------------------------------------------------------------
+                             Monument           2       22.22             2        22.22
+                             Park               2       22.22             4        44.44
+                             Preserve           3       33.33             7        77.78
+                             River              1       11.11             8        88.89
+                             Seashore           1       11.11             9       100.00
+
+                                                 Frequency Missing = 1

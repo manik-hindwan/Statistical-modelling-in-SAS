@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-27T05:37:56.313432Z",
+  "_captured_run_id": "r_9d4c1dda85804af8a2d7ba21153e8727",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set PG1.NP_SUMMARY has 10 observations and 3 variables.",
+    "NOTE: There were 10 observations read from the data set PG1.NP_SUMMARY.",
+    "NOTE: The data set WORK.PARK_TYPE has 10 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

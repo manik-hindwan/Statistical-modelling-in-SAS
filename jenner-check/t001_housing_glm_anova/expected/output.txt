@@ -1,0 +1,61 @@
+                                      ANOVA test with ocean_proximity as predictor                                     1
+
+                                                   The GLM Procedure
+                                                Class Level Information                        
+
+                        Class              Levels  Values                                      
+                        ---------------  --------  --------------------------------------------
+                        ocean_proximity         4  Inland Near bay Near ocean Under 1h to ocean
+
+                                         Number of Observations Read        32
+                                         Number of Observations Used        32
+
+                                      ANOVA test with ocean_proximity as predictor                                     2
+
+                                                   The GLM Procedure
+                                         Dependent Variable: median_house_value                 
+
+                                                         Sum of                                 
+                        Source                 DF       Squares  Mean Square   F Value    Pr > F
+                        ---------------  --------  ------------  -----------  --------  --------
+                        Model                   3  125003954576  41667984859      5.97    0.0028
+                        Error                  28  195581100111   6985039290                    
+                        Corrected Total        31  320585054687                                 
+
+                                 R-Square  Coeff Var  Root MSE  median_house_value Mean
+                                 --------  ---------  --------  -----------------------
+                                 0.389924   48.12152  83576.55                 173678.1
+
+                        Source                 DF     Type I SS  Mean Square   F Value    Pr > F
+                        ---------------  --------  ------------  -----------  --------  --------
+                        ocean_proximity         3  125003954576  41667984859      5.97    0.0028
+
+                        Source                 DF   Type III SS  Mean Square   F Value    Pr > F
+                        ---------------  --------  ------------  -----------  --------  --------
+                        ocean_proximity         3  125003954576  41667984859      5.97    0.0028
+
+                                      ANOVA test with ocean_proximity as predictor                                     3
+
+                                                   The GLM Procedure
+                                                                 
+                             Levene's Test for Homogeneity of median_house_value Variance   
+                                     ANOVA of Squared Deviations from Group Means           
+
+                                                        Sum of      Mean                    
+                           Source                 DF   Squares    Square   F Value    Pr > F
+                           ---------------  --------  --------  --------  --------  --------
+                           ocean_proximity         3  6.777E20  2.259E20      1.66    0.1988
+                           Error                  28  3.817E21  1.363E20                    
+
+                                      ANOVA test with ocean_proximity as predictor                                     4
+
+                                                   The GLM Procedure
+
+                          Level of                               ------median_house_value-----
+                          ocean_proximity                  N             Mean          Std Dev
+                          -----------------     ------------     ------------     ------------
+                          Inland                          10        94160.000        31351.349
+                          Near bay                         2       327650.000       176705.985
+                          Near ocean                       2       231500.000       181585.021
+                          Under 1h to ocean               18       194322.222        84900.222
+

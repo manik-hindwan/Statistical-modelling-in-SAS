@@ -1,0 +1,59 @@
+1          /* cap input rows for the captured run */
+2          options obs=100 nodate;
+NOTE: Option OBS changed to 100.
+3
+4          /* the repo reads pg1 from a local SAS OnDemand path; here it is a scratch library */
+5          libname pg1 ".";
+NOTE: Libref PG1 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_9d4c1dda85804af8a2d7ba21153e8727
+6
+7          /* small stand-in for pg1.np_summary with the Type codes the script branches on */
+8          data pg1.np_summary;
+9          	input Type $ ParkName :$20. Acres;
+10         	datalines;
+21         ;
+22         run;
+
+NOTE: The data set PG1.NP_SUMMARY has 10 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+23
+24         /* Using If then else statements */
+25         data park_type;
+26         	set pg1.np_summary;
+27         	*Add IF-THEN-ELSE statements;
+28         	LENGTH Parktype $ 10;
+29
+30         	if Type="NM" then
+31         		ParkType="Monument";
+32         	else if Type="NP" then
+33         		ParkType="Park";
+34         	else if Type in("NPRE", "PRE", "PRESERVE") then
+35         		ParkType="Preserve";
+36         	else if Type="NS" then
+37         		ParkType="Seashore";
+38         	else if Type in("RVR", "RIVERWAYS") then
+39         		ParkType="River";
+40         run;
+
+NOTE: There were 10 observations read from the data set PG1.NP_SUMMARY.
+NOTE: The data set WORK.PARK_TYPE has 10 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+41
+42         proc freq data=park_type;
+43         	tables ParkType;
+44         run;
+NOTE: There were 10 observations read from the data set WORK.PARK_TYPE.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_practice_park_type",
+  "source_file": "PracticeSheet.sas",
+  "source_blob_sha": "3e4e97863992731d28ed1e2608a4cb579e42dc2b",
+  "source_commit": "011f89798da5b94a88aab6760858f71e5e140b7f",
+  "notes": "IF-THEN-ELSE ParkType recode and PROC FREQ from PracticeSheet.sas, unchanged. Data: 10-row stand-in for pg1.np_summary in autoexec."
+}

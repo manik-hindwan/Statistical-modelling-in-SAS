@@ -1,0 +1,436 @@
+1          /* cap input rows for the captured run */
+2          options obs=100 nodate;
+NOTE: Option OBS changed to 100.
+3
+4          /* the repo keeps this library on a local SAS OnDemand path; here it is a scratch library */
+5          libname predmod ".";
+NOTE: Libref PREDMOD was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_6cf86f613e5141e492d48b5c012acd61
+6
+7
+8
+9          /* sample of housing.csv from this repo (32 rows) */
+10         data predmod.housing_price;
+11         	infile datalines dsd truncover;
+12         	input longitude latitude housing_median_age total_rooms total_bedrooms population households median_income median_house_value ocean_proximity :$15.;
+13         	datalines;
+46         ;
+47         run;
+
+NOTE: The data set PREDMOD.HOUSING_PRICE has 32 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+48
+49         * To sort the data and remove capped data from the table;
+50         proc sort data=predmod.housing_price noduprecs out=housing_price_sorted;
+51         	where median_house_value <=500000 and median_income<=15;
+52         	by descending _all_;
+53         run;
+NOTE: There were 32 observations read from the data set PREDMOD.HOUSING_PRICE.
+      WHERE (median_house_value<=500000) and (median_income<=15);
+NOTE: 0 duplicate observations were deleted.
+NOTE: The data set WORK.HOUSING_PRICE_SORTED has 32 observations and 10 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+54
+55         * Cleaning the data of missing and capped values;
+56         data temp;
+57         	set work.housing_price_sorted;
+58         	bedrooms_per_house=total_bedrooms/ households;
+59         	house_per_person=households/ population;
+60         	rooms_per_house=total_rooms/ households;
+61         	format bedrooms_per_house house_per_person rooms_per_house 5.3;
+62
+63         	if ocean_proximity="<1H OCEAN" then
+64         		ocean_prox=1;
+65         	else
+66         		ocean_prox=0;
+67         	drop ocean_proximity;
+68
+69         	if total_bedrooms=. then
+70         		total_bedrooms=0;
+71
+72         	if bedrooms_per_house=. then
+73         		bedrooms_per_house=0;
+74         run;
+
+NOTE: There were 32 observations read from the data set WORK.HOUSING_PRICE_SORTED.
+NOTE: The data set WORK.TEMP has 32 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+75
+76         *################################;
+77         *#### STEP 3: Feature Scaling ###;
+78         *################################;
+79         * Building macros for min-max scaling;
+80         %macro MinMax(table, colname, mini, maxi);
+81         	%global &mini &maxi;
+82
+83         	proc sql;
+84         		select MIN(&colname) into: &mini from &table;
+85         		select MAX(&colname) into: &maxi from &table;
+86         	quit;
+87
+88         %mend;
+89
+90         proc sql;
+91         	create table work.scaled(temp num);
+92         quit;
+NOTE: Table WORK.SCALED created with 1 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+93
+94         %macro Scaler(table,column, maxu, minu);
+95         	data temp2;
+96         		set &table(keep = &column);
+97         		&column = (&column - &minu) / (&maxu - &minu);
+98         		keep &column;
+99         	run;
+100        /*	proc sql;
+101        		create table work.temp3 as
+102        			select &column from work.temp2 outer union
+103        			select * from work.scaled;
+104        	quit; */
+105        	data work.scaled;
+106        		merge work.scaled temp2;
+107        	run;
+108        %mend;
+109
+110        * Calling all the macros;
+111        %MinMax(work.temp, bedrooms_per_house, val, val2) ;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+112        options spool;
+113        %Scaler(work.temp, bedrooms_per_house, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 0 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+114
+115        %MinMax(work.temp, house_per_person, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+116        %Scaler(work.temp, house_per_person, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+117
+118        %MinMax(work.temp, households, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+119        %Scaler(work.temp, households, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+120
+121        %MinMax(work.temp, housing_median_age, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+122        %Scaler(work.temp, housing_median_age, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+123
+124        %MinMax(work.temp, latitude, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+125        %Scaler(work.temp, latitude, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+126
+127        %MinMax(work.temp, longitude, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+128        %Scaler(work.temp, longitude, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+129
+130        %MinMax(work.temp, median_income, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+131        %Scaler(work.temp, median_income, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+132
+133        %MinMax(work.temp, population, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+134        %Scaler(work.temp, population, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+135
+136        %MinMax(work.temp, rooms_per_house, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+137        %Scaler(work.temp, rooms_per_house, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+138
+139        %MinMax(work.temp, total_bedrooms, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+140        %Scaler(work.temp, total_bedrooms, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+141
+142        %MinMax(work.temp, total_rooms, val, val2);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+143        %Scaler(work.temp, total_rooms, &val2, &val);
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set WORK.SCALED has 32 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+144
+145
+146        *#########################################;
+147        *#### STEP 4: Creating feature dataset ###;
+148        *#########################################;
+149        data predmod.scaled;
+150        	set work.scaled;
+151        	drop temp;
+152        	keep  households housing_median_age  latitude longitude median_income population
+153        	rooms_per_house total_bedrooms total_rooms  bedrooms_per_house house_per_person;
+154        run;
+
+NOTE: There were 32 observations read from the data set WORK.SCALED.
+NOTE: The data set PREDMOD.SCALED has 32 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+155
+156        data temp2 ;
+157        	set temp;
+158        	keep ocean_prox median_house_value;
+159        run;
+
+NOTE: There were 32 observations read from the data set WORK.TEMP.
+NOTE: The data set WORK.TEMP2 has 32 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+160
+161        data predmod.features;
+162        	merge predmod.scaled work.temp2;
+163        run;
+
+NOTE: There were 32 observations read from the data set PREDMOD.SCALED.
+NOTE: There were 32 observations read from the data set WORK.TEMP2.
+NOTE: The data set PREDMOD.FEATURES has 32 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+164
+165
+166
+167
