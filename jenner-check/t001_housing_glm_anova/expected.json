@@ -1,0 +1,17 @@
+{
+  "_captured_at": "2026-12-27T05:37:52.605017Z",
+  "_captured_run_id": "r_25a04ff24ed849b387ef99ff76f82e24",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set PREDMOD.HOUSING_PRICE has 32 observations and 10 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

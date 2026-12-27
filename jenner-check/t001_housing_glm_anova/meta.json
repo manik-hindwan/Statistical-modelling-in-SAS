@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_housing_glm_anova",
+  "source_file": "Prediction of house prices/statistical_modelling.sas",
+  "source_blob_sha": "e975635265f96f48611a43ced09da636dd150d34",
+  "source_commit": "011f89798da5b94a88aab6760858f71e5e140b7f",
+  "notes": "One-way ANOVA of median_house_value on ocean_proximity (PROC GLM with Levene test) and the SGPLOT line chart; script lines 1-20 of statistical_modelling.sas unchanged. Data: 32 rows sampled from housing.csv inlined in autoexec; library path and the $ocean_proximity format (not defined in the repo) supplied in autoexec."
+}

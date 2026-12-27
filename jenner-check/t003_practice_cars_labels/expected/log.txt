@@ -1,0 +1,43 @@
+1          /* cap input rows for the captured run */
+2          options obs=100 nodate;
+NOTE: Option OBS changed to 100.
+3
+4          /* Code to use labels & titles */
+5          data cars_update;
+6          	set sashelp.cars;
+7          	keep Make Model MSRP Invoice AvgMPG;
+8          	AvgMPG=mean(MPG_Highway, MPG_City);
+9          	by Make;
+10         	label MSRP="Manufacturer Suggested Retail Price"
+11         		AvgMPG="Average Miles per Gallon" Invoice="Invoice Price";
+12         run;
+NOTE: SASHELP.CARS is a stand-in: its values are generated, not the documented 2004 model-year data.
+
+NOTE: There were 100 observations read from the data set SASHELP.CARS.
+NOTE: The data set WORK.CARS_UPDATE has 100 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+13
+14         proc means data=cars_update min mean max;
+15         	var MSRP Invoice;
+16         run;
+NOTE: There were 100 observations read from the data set WORK.CARS_UPDATE.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+17
+18         proc print data=cars_update label noobs;
+19         	var Make Model MSRP Invoice AvgMPG;
+20         run;
+
+NOTE: There were 100 observations read from the data set WORK.CARS_UPDATE.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
